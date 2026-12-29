@@ -15,7 +15,7 @@ Included datasets.
 - [`gss_panel20`](https://kjhealy.github.io/gssr/reference/gss_panel20.md)
   : General Social Survey Survey 2020 Panel Data
 - [`gss_sub`](https://kjhealy.github.io/gssr/reference/gss_sub.md) :
-  Example subset of the GSS Cumulative Data File 1972-2022
+  Example subset of the GSS Cumulative Data File 1972-2024
 
 ## Documentation
 
@@ -28,5 +28,7 @@ Package functions
 
 - [`gss_get_yr()`](https://kjhealy.github.io/gssr/reference/gss_get_yr.md)
   : Download GSS data file for a single year from NORC
+- [`gss_svy()`](https://kjhealy.github.io/gssr/reference/gss_svy.md) :
+  Create a survey design from GSS data
 - [`gss_which_years()`](https://kjhealy.github.io/gssr/reference/gss_which_years.md)
   : gss_which_years

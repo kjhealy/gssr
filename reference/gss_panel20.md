@@ -15,14 +15,13 @@ A tibble with 5,215 rows and 4,296 columns. Variables are encoded as
 labelled vectors. The GSS Codebook is the authoritative source for the
 variables in this dataset. It is available at
 <http://gss.norc.org/Get-Documentation>. Due to the COVID-19 pandemic,
-in 2020 the conducted the GSS was conducted as two studies: (1) a panel
-re-interview of past respondents from the 2016 and 2018 cross sectional
-GSS studies (referred to as the 2016-2020 GSS Panel), and (2) an
-independent fresh cross-sectional address-based sampling push to web
-study (referred to as 2020 cross-sectional survey). This data object is
-for the first study; namely, the study empaneling former 2016 and 2018
-GSS respondents to answer a GSS questionnaire in 2020 (i.e., the
-2016-2020 GSS panel).
+in 2020 the GSS was conducted as two studies: (1) a panel re-interview
+of past respondents from the 2016 and 2018 cross sectional GSS studies
+(referred to as the 2016-2020 GSS Panel), and (2) an independent fresh
+cross-sectional address-based sampling push to web study (referred to as
+2020 cross-sectional survey). This data object is for the first study;
+namely, the study empaneling former 2016 and 2018 GSS respondents to
+answer a GSS questionnaire in 2020 (i.e., the 2016-2020 GSS panel).
 
     This data focuses on Wave 2 of the 2016-2020 GSS Panel – i.e. the panel reinterviews with 2018 GSS
     respondents and a randomly selected subset of 2016 GSS respondents. The GSS has used a panel format

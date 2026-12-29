@@ -41,7 +41,8 @@ gss_get_yr(
 - dest:
 
   If `save_file` is "y", the directory to put the file in. Defaults to
-  `data-raw` in current directory.
+  `data-raw` in the current directory. The function creates the
+  directory if it does not exist.
 
 - save_file:
 

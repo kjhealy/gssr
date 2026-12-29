@@ -1,5 +1,41 @@
 # Changelog
 
+## gssr 1.0
+
+- `gss_all` and `gss_sub` now contain Release 3a of the 1972-2024
+  cumulative data file. NORC restored the 2024 data for `racopen`. NORC
+  added `vote_ts` and `pres_ts`. NORC removed `strvbiasy` and moved its
+  data into `strvbias`. See the [official GSS
+  page](https://gss.norc.org/get-the-data.html) for more details.
+- Breaking change: the variables in `gss_panel06_long`,
+  `gss_panel08_long`, and `gss_panel10_long` are now labelled vectors,
+  as in `gss_all`. They were factors. Numeric variables such as `age`
+  now have their correct values. Each type of missing value, such as
+  “don’t know”, now has its own code
+  ([\#11](https://github.com/kjhealy/gssr/issues/11)). To convert a
+  variable to a factor, use
+  [`haven::as_factor()`](https://forcats.tidyverse.org/reference/as_factor.html).
+- The new function
+  [`gss_svy()`](https://kjhealy.github.io/gssr/reference/gss_svy.md)
+  creates a survey design from GSS data. Use the result with the srvyr
+  package.
+- [`gss_get_yr()`](https://kjhealy.github.io/gssr/reference/gss_get_yr.md)
+  now downloads the survey years before 2021 again. These downloads
+  failed because haven 2.6.0 does not read zip files.
+- [`gss_get_yr()`](https://kjhealy.github.io/gssr/reference/gss_get_yr.md)
+  now saves the file in the `dest` directory. Before, the function
+  ignored `dest`.
+- [`gss_which_years()`](https://kjhealy.github.io/gssr/reference/gss_which_years.md)
+  now returns `TRUE` for a year in which all respondents have the same
+  valid value. Before, it returned `FALSE`. This error occurred in
+  variables such as `sample` and `oversamp`.
+- The help page for `gss_sub` now gives the correct dimensions and
+  variables.
+- The help pages now state that `gss_doc` and `gss_panel_doc` are in the
+  gssrdoc package.
+- gssr now requires R 4.1.0 or later.
+- The package now has tests.
+
 ## gssr 0.9
 
 - Updated to Release 3 of the 1972-2024 cumulative data file. See the

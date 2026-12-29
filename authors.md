@@ -11,12 +11,12 @@ Source:
 [`inst/CITATION`](https://github.com/kjhealy/gssr/blob/main/inst/CITATION)
 
 Healy K (2026). *gssr: General Social Survey data for use in R*. R
-package version 0.9.0, <http://kjhealy.github.io/gssr>.
+package version 1.0.0, <http://kjhealy.github.io/gssr>.
 
     @Manual{gssr,
       title = {gssr: General Social Survey data for use in R},
       author = {Kieran Healy},
       year = {2026},
-      note = {R package version 0.9.0},
+      note = {R package version 1.0.0},
       url = {http://kjhealy.github.io/gssr},
     }

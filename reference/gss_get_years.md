@@ -9,10 +9,3 @@ instead.
 ``` r
 gss_get_years()
 ```
-
-## Examples
-
-``` r
-# \donttest{
-# }
-```

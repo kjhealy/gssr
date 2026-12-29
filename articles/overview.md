@@ -18,15 +18,15 @@ GSS is provided to researchers in a variety of commercial formats: Stata
 into R using the [Haven](http://haven.tidyverse.org) package, but it can
 be a little annoying to have to do it repeatedly, or across projects.
 After doing it one too many times, I got tired of it and I made a
-package instead. Currently, the `gssr` package provides Release 1 the
-GSS Cumulative Data File (1972-2024); three GSS Three Wave Panel Data
-Files (for panels beginning in 2006, 2008, and 2010, respectively); and
-the 2020 panel file. The package also integrates codebook information
-about variables into R’s help system, allowing them to be accessed via
-the help browser or from the console with `?`. The `gssr` package makes
-the GSS a little more accessible to users of R, the free software
-environment for statistical computing, and thus helps in a small way to
-make the GSS even more open than it already is.
+package instead. Currently, the `gssr` package provides Release 3a of
+the GSS Cumulative Data File (1972-2024); three GSS Three Wave Panel
+Data Files (for panels beginning in 2006, 2008, and 2010, respectively);
+and the 2020 panel file. The companion package, `gssrdoc`, adds codebook
+information about variables into R’s help system, allowing them to be
+accessed via the help browser or from the console with `?`. The `gssr`
+package makes the GSS a little more accessible to users of R, the free
+software environment for statistical computing, and thus helps in a
+small way to make the GSS even more open than it already is.
 
 ### Packages
 
@@ -39,6 +39,7 @@ the data in conjunction with some combination of
 [panelr](http://panelr.jacob-long.com) packages.
 
 ``` r
+
 library(dplyr)
 #> 
 #> Attaching package: 'dplyr'
@@ -71,10 +72,11 @@ library(srvyr)
 ## Load the gssr package and its data
 
 ``` r
+
 library(gssr)
 #> Package loaded. To attach the GSS data, type data(gss_all) at the console.
-#> For the panel data and documentation, type e.g. data(gss_panel08_long) and data(gss_panel_doc).
-#> For help on a specific GSS variable, type ?varname at the console.
+#> For the panel data, type e.g. data(gss_panel08_long).
+#> For the codebook and for help on GSS variables, install and load the gssrdoc package.
 ```
 
 We will begin with the Cumulative Data file (1972-2024). As the startup
@@ -88,6 +90,7 @@ the code here will also work with the full dataset object, `gss_all`,
 which you can load with the command `data(gss_all)`.
 
 ``` r
+
 data(gss_sub)
 ```
 
@@ -97,6 +100,7 @@ of the column cells. The labeling information is stored as an attribute
 of the column.
 
 ``` r
+
 gss_sub
 #> # A tibble: 75,699 × 20
 #>    year         id ballot      age   race    sex     degree  padeg   madeg      
@@ -146,8 +150,8 @@ saying they don’t know).
 
 ### Look at the Variable’s summary
 
-Variable summaries for the cumulative data file are built in to `gssr`
-and are integrated into R’s help system. For example, we can type
+The companion package, `gssrdoc`, adds a summary of each variable in the
+cumulative data file to R’s help system. For example, we can type
 `?fefam` at the console and have the variable’s documentation appear in
 the documentation browser.
 
@@ -172,6 +176,7 @@ and variables necessary for the survey weighting later (such as
 `wtssps`).
 
 ``` r
+
 cont_vars <- c("year", "id", "ballot", "age")
 
 cat_vars <- c("race", "sex", "fefam")
@@ -218,6 +223,7 @@ respondent is 25 or younger, recoded `fefam` to binary “Agree” or
 We begin by figuring out the cutpoints for age quintiles.
 
 ``` r
+
 qrts <- quantile(as.numeric(gss_fam$age), 
                  na.rm = TRUE)
 qrts
@@ -240,6 +246,7 @@ R, it will be convenient to convert the categorical variables we are
 interested in to character or factor type instead.
 
 ``` r
+
 ## Recoding
 ## The convert_agegrp() and capwords() functions seen here are defined
 ## at the top of the Rmd file used to produce this document.
@@ -298,6 +305,7 @@ male and female respondents disagreeing with the `fefam` proposition
 each year.
 
 ``` r
+
 gss_fam |> 
   group_by(year, sex, young, fefam_d) |> 
   tally() |> 
@@ -328,6 +336,7 @@ means and errors and so on. We use the `svyr` package’s wrappers to
 
 ``` r
 
+
 options(survey.lonely.psu = "adjust")
 options(na.action="na.pass")
 
@@ -346,6 +355,7 @@ incorporates information about the sampling structure in a way that the
 `survey` package’s functions can work with:
 
 ``` r
+
 gss_svy
 #> Stratified 1 - level Cluster Sampling design (with replacement)
 #> With (6111) clusters.
@@ -369,6 +379,7 @@ statistics for the variable we’re interested in, for every year it is in
 the data.
 
 ``` r
+
 ## Get the breakdown for every year
 out_ff <- gss_svy |>
     group_by(year, sex, young, fefam_d) |>
@@ -405,6 +416,7 @@ We finish with a polished plot of the trends in `fefam` over time, for
 men and women in two (recoded) age groups over time.
 
 ``` r
+
 theme_set(theme_minimal())
 
 facet_names <- c("No" = "Age Over 25 when surveyed", 
@@ -455,66 +467,68 @@ and 2012. And a third panel began in 2010, with follow-up interviews in
 of three-wave panels. They are `gss_panel06_long`, `gss_panel08_long`,
 and `gss_panel10_long`. The datasets are provided by the GSS in wide
 format but (as their names suggest) are packaged here in long format.
-The conversion was carried out using the [`panelr`
-package](https://panelr.jacob-long.com) and its `long_panel()` function.
+The variables are labelled vectors, as in the cumulative file.
 Conversion from long back to wide format is possible with the tools
 provided in `panelr`.
 
 We load the panel data as before. For example:
 
 ``` r
+
 data(gss_panel06_long)
 
 gss_panel06_long
 #> # A tibble: 6,000 × 1,572
-#>    firstid ballot   form   formwt oversamp sampcode sample samptype vstrat  vpsu
-#>    <fct>   <fct>    <fct>   <dbl>    <dbl> <fct>    <fct>  <fct>     <dbl> <dbl>
-#>  1 0009    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  2 0009    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  3 0009    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  4 0010    Ballot a Stand…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  5 0010    Ballot a Stand…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  6 0010    Ballot a Stand…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  7 0011    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  8 0011    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  9 0011    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#> 10 0012    Ballot a Alter…      1        1 501      2000 … 2006 Sa…   1958     1
+#>    firstid  wave ballot      form    formwt oversamp sampcode sample  samptype  
+#>    <chr>   <dbl> <dbl+lbl>   <dbl+l>  <dbl>    <dbl> <dbl+lb> <dbl+l> <dbl+lbl> 
+#>  1 0009        1 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  2 0009        2 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  3 0009        3 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  4 0010        1 1 [ballot … 1 [sta…      1        1 501      9 [200… 2006 [200…
+#>  5 0010        2 1 [ballot … 1 [sta…      1        1 501      9 [200… 2006 [200…
+#>  6 0010        3 1 [ballot … 1 [sta…      1        1 501      9 [200… 2006 [200…
+#>  7 0011        1 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  8 0011        2 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  9 0011        3 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#> 10 0012        1 1 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
 #> # ℹ 5,990 more rows
-#> # ℹ 1,562 more variables: wtpan12 <dbl>, wtpan123 <dbl>, wtpannr12 <dbl>,
-#> #   wtpannr123 <dbl>, letin1a <fct>, wave <dbl>, abany <fct>, abdefect <fct>,
-#> #   abhlth <fct>, abnomore <fct>, abpoor <fct>, abrape <fct>, absingle <fct>,
-#> #   accntsci <fct>, acqasian <fct>, acqattnd <fct>, acqblack <fct>,
-#> #   acqbrnda <fct>, acqchild <fct>, acqcohab <fct>, acqcon <fct>,
-#> #   acqcops <fct>, acqdems <fct>, acqelecs <fct>, acqfmasn <fct>, …
+#> # ℹ 1,563 more variables: vstrat <dbl+lbl>, vpsu <dbl+lbl>, wtpan12 <dbl+lbl>,
+#> #   wtpan123 <dbl+lbl>, wtpannr12 <dbl+lbl>, wtpannr123 <dbl+lbl>,
+#> #   abany <dbl+lbl>, abdefect <dbl+lbl>, abhlth <dbl+lbl>, abnomore <dbl+lbl>,
+#> #   abpoor <dbl+lbl>, abrape <dbl+lbl>, absingle <dbl+lbl>, accntsci <dbl+lbl>,
+#> #   acqasian <dbl+lbl>, acqattnd <dbl+lbl>, acqblack <dbl+lbl>,
+#> #   acqbrnda <dbl+lbl>, acqchild <dbl+lbl>, acqcohab <dbl+lbl>, …
 ```
 
-The panel data objects were created by `panelr` but are regular tibbles.
-The column names in long format do not have wave identifiers. Rather,
-`firstid` and `wave` variables track the cases. The `firstid` variable
-is unique for every row and has no missing values. The `id` variable is
+The panel data objects are regular tibbles. The column names in long
+format do not have wave identifiers. Rather, `firstid` and `wave`
+variables track the cases. The `firstid` variable is unique for every
+respondent in the panel and has no missing values. The `id` variable is
 from the GSS and tracks individuals within waves.
 
 ``` r
+
 gss_panel06_long |> select(firstid, wave, id, sex)
 #> # A tibble: 6,000 × 4
-#>    firstid  wave id    sex   
-#>    <fct>   <dbl> <fct> <fct> 
-#>  1 0009        1 9     Female
-#>  2 0009        2 3001  Female
-#>  3 0009        3 6001  Female
-#>  4 0010        1 10    Female
-#>  5 0010        2 3002  Female
-#>  6 0010        3 6002  Female
-#>  7 0011        1 11    Female
-#>  8 0011        2 3003  Female
-#>  9 0011        3 6003  Female
-#> 10 0012        1 12    Male  
+#>    firstid  wave id        sex       
+#>    <chr>   <dbl> <dbl+lbl> <dbl+lbl> 
+#>  1 0009        1    9      2 [female]
+#>  2 0009        2 3001      2 [female]
+#>  3 0009        3 6001      2 [female]
+#>  4 0010        1   10      2 [female]
+#>  5 0010        2 3002      2 [female]
+#>  6 0010        3 6002      2 [female]
+#>  7 0011        1   11      2 [female]
+#>  8 0011        2 3003      2 [female]
+#>  9 0011        3 6003      2 [female]
+#> 10 0012        1   12      1 [male]  
 #> # ℹ 5,990 more rows
 ```
 
 We can look at attrition across waves with, e.g.:
 
 ``` r
+
 gss_panel06_long |> 
   select(wave, id) |>
   group_by(wave) |>

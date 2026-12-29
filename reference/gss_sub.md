@@ -1,4 +1,4 @@
-# Example subset of the GSS Cumulative Data File 1972-2022
+# Example subset of the GSS Cumulative Data File 1972-2024
 
 A tibble containing just a few variables from the GSS Cumulative Data
 File. See http://gss.norc.org/Get-Documentation for full documentation
@@ -12,7 +12,7 @@ data(gss_sub)
 
 ## Format
 
-A tibble with 72,390 rows and 19 columns.
+A tibble with 75,699 rows and 20 columns.
 
 - `year`:
 
@@ -46,7 +46,7 @@ A tibble with 72,390 rows and 19 columns.
 
   Father's education
 
-- `padeg`:
+- `madeg`:
 
   Mother's education
 
@@ -54,7 +54,7 @@ A tibble with 72,390 rows and 19 columns.
 
   Religion (simple coding)
 
-- `Polviews`:
+- `polviews`:
 
   Political views
 
@@ -85,7 +85,7 @@ A tibble with 72,390 rows and 19 columns.
 
 - `wtssps`:
 
-  Poststratification survey weight (1972-2022)
+  Poststratification survey weight (1972-2024)
 
 - `sampcode`:
 
