@@ -54,7 +54,7 @@ capwords <- function(x, strict = FALSE) {
 
 ## Introduction
 
-The [General Social Survey](http://gss.norc.org), or GSS, is one of the cornerstones of American social science and one of the most-analyzed datasets in Sociology. It is routinely used in research, in teaching, and as a reference point in discussions about changes in American society since the early 1970s. It is also a model of open, public data. The [National Opinion Research Center](http://norc.org) already provides many excellent tools for working with the data, and has long made it freely available to researchers. Casual users of the GSS can examine the [GSS Data Explorer](https://gssdataexplorer.norc.org), and social scientists can [download complete datasets](http://gss.norc.org/Get-The-Data) directly. At present, the GSS is provided to researchers in a variety  of commercial formats: Stata (`.dta`), SAS, and SPSS (`.sav`). It's not too difficult to get the data into R using the [Haven](http://haven.tidyverse.org) package, but it can be a little annoying to have to do it repeatedly, or across projects. After doing it one too many times, I got tired of it and I made a package instead. Currently, the `gssr` package provides Release 1 the GSS Cumulative Data File (1972-2024); three GSS Three Wave Panel Data Files (for panels beginning in 2006, 2008, and 2010, respectively); and the 2020 panel file. The package also integrates codebook information about variables into R's help system, allowing them to be accessed via the help browser or from the console with `?`.  The `gssr` package makes the GSS a little more accessible to users of R, the free software environment for statistical computing, and thus helps in a small way to make the GSS even more open than it already is.
+The [General Social Survey](http://gss.norc.org), or GSS, is one of the cornerstones of American social science and one of the most-analyzed datasets in Sociology. It is routinely used in research, in teaching, and as a reference point in discussions about changes in American society since the early 1970s. It is also a model of open, public data. The [National Opinion Research Center](http://norc.org) already provides many excellent tools for working with the data, and has long made it freely available to researchers. Casual users of the GSS can examine the [GSS Data Explorer](https://gssdataexplorer.norc.org), and social scientists can [download complete datasets](http://gss.norc.org/Get-The-Data) directly. At present, the GSS is provided to researchers in a variety  of commercial formats: Stata (`.dta`), SAS, and SPSS (`.sav`). It's not too difficult to get the data into R using the [Haven](http://haven.tidyverse.org) package, but it can be a little annoying to have to do it repeatedly, or across projects. After doing it one too many times, I got tired of it and I made a package instead. Currently, the `gssr` package provides Release 3a of the GSS Cumulative Data File (1972-2024); three GSS Three Wave Panel Data Files (for panels beginning in 2006, 2008, and 2010, respectively); and the 2020 panel file. The companion package, `gssrdoc`, adds codebook information about variables into R's help system, allowing them to be accessed via the help browser or from the console with `?`.  The `gssr` package makes the GSS a little more accessible to users of R, the free software environment for statistical computing, and thus helps in a small way to make the GSS even more open than it already is.
 
 ### Packages
 
@@ -101,7 +101,7 @@ Respondents may answer that they Strongly Agree, Agree, Disagree, or Strongly Di
 
 ### Look at the Variable's summary
 
-Variable summaries for the cumulative data file are built in to `gssr` and are integrated into R's help system. For example, we can type `?fefam` at the console and have the variable's documentation appear in the documentation browser.
+The companion package, `gssrdoc`, adds a summary of each variable in the cumulative data file to R's help system. For example, we can type `?fefam` at the console and have the variable's documentation appear in the documentation browser.
 
 <img src="figures/fefam_help.png" />
 
@@ -284,7 +284,7 @@ out_ff |>
 
 ## The GSS Three Wave Panels 
 
-In addition to the Cumulative Data File, the gssr package also includes the GSS's panel data. The current rotating panel design began in 2006. A panel of respondents were interviewed that year and followed up on for further interviews in 2008 and 2010. A second panel was interviewed beginning in 2008, and was followed up on for further interviews in 2010 and 2012. And a third panel began in 2010, with follow-up interviews in 2012 and 2014. The `gssr` package provides three datasets, one for each of three-wave panels. They are `gss_panel06_long`, `gss_panel08_long`, and `gss_panel10_long`.  The datasets are provided by the GSS in wide format but (as their names suggest) are packaged here in long format. The conversion was carried out using the [`panelr` package](https://panelr.jacob-long.com) and its `long_panel()` function. Conversion from long back to wide format is possible with the tools provided in `panelr`.
+In addition to the Cumulative Data File, the gssr package also includes the GSS's panel data. The current rotating panel design began in 2006. A panel of respondents were interviewed that year and followed up on for further interviews in 2008 and 2010. A second panel was interviewed beginning in 2008, and was followed up on for further interviews in 2010 and 2012. And a third panel began in 2010, with follow-up interviews in 2012 and 2014. The `gssr` package provides three datasets, one for each of three-wave panels. They are `gss_panel06_long`, `gss_panel08_long`, and `gss_panel10_long`.  The datasets are provided by the GSS in wide format but (as their names suggest) are packaged here in long format. The variables are labelled vectors, as in the cumulative file. Conversion from long back to wide format is possible with the tools provided in `panelr`.
 
 We load the panel data as before. For example:
 
@@ -295,7 +295,7 @@ gss_panel06_long
 
 ```
 
-The panel data objects were created by `panelr` but are regular tibbles. The column names in long format do not have wave identifiers. Rather,  `firstid` and `wave` variables track the cases. The `firstid` variable is unique for every row and has no missing values. The `id` variable is from the GSS and tracks individuals within waves.
+The panel data objects are regular tibbles. The column names in long format do not have wave identifiers. Rather,  `firstid` and `wave` variables track the cases. The `firstid` variable is unique for every respondent in the panel and has no missing values. The `id` variable is from the GSS and tracks individuals within waves.
 
 ```{r panel-example}
 gss_panel06_long |> select(firstid, wave, id, sex)

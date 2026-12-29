@@ -31,6 +31,7 @@ reference:
       Package functions
     contents:
     - gss_get_yr
+    - gss_svy
     - gss_which_years
 
 navbar:

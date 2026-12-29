@@ -22,7 +22,7 @@ gss_get_yr(
 
 \item{ext}{File name extension. Defaults to 'zip'. Usually should not be changed.}
 
-\item{dest}{If \code{save_file} is "y", the directory to put the file in. Defaults to \code{data-raw} in current directory.}
+\item{dest}{If \code{save_file} is "y", the directory to put the file in. Defaults to \code{data-raw} in the current directory. The function creates the directory if it does not exist.}
 
 \item{save_file}{Save the data file as well as loading it as an object. Defaults to 'n'.}
 }

@@ -8,7 +8,7 @@ bibentry(
            role = c("aut", "cre"),
            email = "kieran.healy@duke.edu"),
   year     = "2026",
-  note     = "R package version 0.9.0",
+  note     = "R package version 1.0.0",
   url      = "http://kjhealy.github.io/gssr",
   key      = "gssr"
 )

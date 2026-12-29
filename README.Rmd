@@ -34,7 +34,7 @@ library(tidyverse)
 [![gssr status badge](https://kjhealy.r-universe.dev/badges/gssr)](https://kjhealy.r-universe.dev/gssr)
 <!-- badges: end -->
 
-The General Social Survey Cumulative Data (1972-2024, release 3) and Panel Data files packaged for easy use in R. The companion package to `{gssr}` is [gssrdoc](https://kjhealy.github.io/gssrdoc), which integrates the GSS codebook into R's help system. I recommend you install both packages.
+The General Social Survey Cumulative Data (1972-2024, release 3a) and Panel Data files packaged for easy use in R. The companion package to `{gssr}` is [gssrdoc](https://kjhealy.github.io/gssrdoc), which integrates the GSS codebook into R's help system. I recommend you install both packages.
 
 <img src="man/figures/fefam_svy.png" width = "95%"/>
 
@@ -177,9 +177,26 @@ gss_all |>
 ## 2024      FALSE    FALSE   FALSE   FALSE  
 ```
 
+## Survey-weighted estimates
+
+`gss_svy()` creates a survey design from GSS data. It uses the GSS weights, strata, and primary sampling units. Use the result with the functions in the [srvyr](https://github.com/gergness/srvyr) package. Recode variables before you call `gss_svy()`. To select a subgroup, use `filter()` on the result.
+
+```{r svy, message = FALSE}
+data(gss_sub)
+
+options(survey.lonely.psu = "adjust")
+
+gss_sub |>
+  mutate(fefam = haven::as_factor(haven::zap_missing(fefam))) |>
+  gss_svy() |>
+  filter(year == 2024, !is.na(fefam)) |>
+  group_by(fefam) |>
+  summarize(prop = srvyr::survey_mean())
+```
+
 ## Panel data
 
-In addition to the Cumulative Data File, the gssr package also includes the GSS's panel data. The current rotating panel design began in 2006. A panel of respondents were interviewed that year and followed up on for further interviews in 2008 and 2010. A second panel was interviewed beginning in 2008, and was followed up on for further interviews in 2010 and 2012. And a third panel began in 2010, with follow-up interviews in 2012 and 2014. The `gssr` package provides three datasets, one for each of three-wave panels. They are `gss_panel06_long`, `gss_panel08_long`, and `gss_panel10_long`.  The datasets are provided by the GSS in wide format but (as their names suggest) they are packaged here in long format. The 2020 panel is an exception to this, for reasons described below. The conversion was carried out using the [`panelr` package](https://panelr.jacob-long.com) and its `long_panel()` function. Conversion from long back to wide format is possible with the tools provided in `panelr`.
+In addition to the Cumulative Data File, the gssr package also includes the GSS's panel data. The current rotating panel design began in 2006. A panel of respondents were interviewed that year and followed up on for further interviews in 2008 and 2010. A second panel was interviewed beginning in 2008, and was followed up on for further interviews in 2010 and 2012. And a third panel began in 2010, with follow-up interviews in 2012 and 2014. The `gssr` package provides three datasets, one for each of three-wave panels. They are `gss_panel06_long`, `gss_panel08_long`, and `gss_panel10_long`.  The datasets are provided by the GSS in wide format but (as their names suggest) they are packaged here in long format. The 2020 panel is an exception to this, for reasons described below. The variables are labelled vectors, as in the cumulative file. They keep the numeric values, the value labels, and the codes for each type of missing value. To convert a variable to a factor, use `haven::as_factor()`. Conversion from long back to wide format is possible with the tools provided in `panelr`.
 
 The panel data objects must be loaded in the same way as the cumulative data file, using `data()`.
 
@@ -225,7 +242,7 @@ Unlike the other panels, these data are provided in wide format. Users are stron
 
 ## Official GSS Documentation
 
-The [GSS Documentation Page](https://gss.norc.org/us/en/gss/get-documentation.html) contains links to extensive technical documentation for the survey, including the [Codebook for the 1972-2024 R3 Cumulative File](https://gss.norc.org/content/dam/gss/get-documentation/pdf/codebook/GSS%202024%20Codebook%20R3.pdf) and [What's New in 2024 R3](https://gss.norc.org/content/dam/gss/get-documentation/pdf/other/GSS%202024%20-%20Whats%20New%20R3.pdf).
+The [GSS Documentation Page](https://gss.norc.org/us/en/gss/get-documentation.html) contains links to extensive technical documentation for the survey, including the [Codebook for the 1972-2024 R3a Cumulative File](https://gss.norc.org/content/dam/gss/get-documentation/pdf/codebook/GSS%202024%20Codebook%20R3a.pdf) and [What's New in 2024 R3a](https://gss.norc.org/content/dam/gss/get-documentation/pdf/other/GSS%202024%20-%20Whats%20New%20R3a.pdf).
 
 
 ## Further details

@@ -5,15 +5,15 @@
 \alias{gss_panel08_long}
 \title{General Social Survey Survey 2008 Three Wave Panel Data}
 \format{
-A tibble with 6,069 rows and 1,243 columns. Variables are encoded as  as numerics or factors. The GSS
+A tibble with 6,069 rows and 1,243 columns. Variables are encoded as labelled vectors. The GSS
 Codebook is the authoritative source for the variables in this
 dataset. It is available at
 \url{http://gss.norc.org/Get-Documentation}. Summary
 information is available in \code{gss_panel_doc}, a tibble
-supplied with this package. Respondent ids are contained in the
+supplied with the companion package, \code{gssrdoc}. Respondent ids are contained in the
 variable \code{firstid} (from the GSS \code{id_1} variable).
 Survey waves (years 2008, 2010, 2012) are indicated by the
-\code{wave} variable as 1, 2, and 3. See also the \code{gss_panel_doc} object in this package.
+\code{wave} variable as 1, 2, and 3.
 }
 \source{
 National Opinion Research Center, \url{http://gss.norc.org}.

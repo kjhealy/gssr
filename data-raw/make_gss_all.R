@@ -1,12 +1,18 @@
 ## Dataset import
 
 library(tidyverse)
-library(haven)
-library(socviz)
 library(here)
 
-## Read the Stata file
-gss_all <- read_stata(here::here("data-raw", "norc", "gss7224_r3.dta"))
+source(here("data-raw", "helpers.R"))
+
+## Read the Stata file, from
+## https://gss.norc.org/documents/stata/GSS_stata.zip
+gss_all <- read_norc("gss7224_r3a", "GSS_stata", "gss7224_r3a.dta")
+
+stopifnot(
+  !anyDuplicated(names(gss_all)),
+  !anyDuplicated(gss_all[c("year", "id")])
+)
 
 ## Small version for vignettes
 cont_vars <- c("year", "id", "ballot", "age")
@@ -37,8 +43,6 @@ sub_vars <- c(cont_vars, cat_vars, wt_vars)
 
 gss_sub <- gss_all |>
   select(all_of(sub_vars))
-
-gss_sub <- labelled::copy_labels(gss_all, gss_sub)
 
 ## Save out
 usethis::use_data(gss_all, overwrite = TRUE, compress = "xz")

@@ -3,9 +3,9 @@
 \docType{data}
 \name{gss_sub}
 \alias{gss_sub}
-\title{Example subset of the GSS Cumulative Data File 1972-2022}
+\title{Example subset of the GSS Cumulative Data File 1972-2024}
 \format{
-A tibble with 72,390 rows and 19 columns.
+A tibble with 75,699 rows and 20 columns.
 \describe{
 \item{\code{year}}{Year of the survey.}
 \item{\code{id}}{Respondent id.}
@@ -15,16 +15,16 @@ A tibble with 72,390 rows and 19 columns.
 \item{\code{sex}}{Sex of respondent}
 \item{\code{degree}}{Highest level of education obtained}
 \item{\code{padeg}}{Father's education}
-\item{\code{padeg}}{Mother's education}
+\item{\code{madeg}}{Mother's education}
 \item{\code{relig}}{Religion (simple coding)}
-\item{\code{Polviews}}{Political views}
+\item{\code{polviews}}{Political views}
 \item{\code{fefam}}{Response to a statement that it is better for man to go out to work, and for a woman to tend the home}
 \item{\code{vpsu}}{Variance primary sampling unit}
 \item{\code{vstrat}}{Variance stratum}
 \item{\code{oversamp}}{Weights for black oversamples}
 \item{\code{formwt}}{Survey weight for experimental randomization}
 \item{\code{wtssall}}{Survey weight (1972-2018)}
-\item{\code{wtssps}}{Poststratification survey weight (1972-2022)}
+\item{\code{wtssps}}{Poststratification survey weight (1972-2024)}
 \item{\code{sampcode}}{Sampling error code}
 \item{\code{sample}}{Sampling frame and method}
 }

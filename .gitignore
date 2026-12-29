@@ -6,3 +6,5 @@ inst/doc
 R/gss_vars_*.R
 README.html
 docs
+data-raw/norc/
+data-raw/objects/

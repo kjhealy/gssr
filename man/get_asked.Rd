@@ -13,6 +13,7 @@ get_asked(x)
 TRUE or FALSE depending on whether it passes the test
 }
 \description{
-Get whether a question was asked
+\code{get_asked()} returns \code{TRUE} if there is at least one valid response. Tagged
+missing values, such as \code{NA(i)} ("inapplicable"), are not valid responses.
 }
 \keyword{internal}

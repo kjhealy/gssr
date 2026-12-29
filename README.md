@@ -10,7 +10,7 @@
 badge](https://kjhealy.r-universe.dev/badges/gssr)](https://kjhealy.r-universe.dev/gssr)
 <!-- badges: end -->
 
-The General Social Survey Cumulative Data (1972-2024, release 3) and
+The General Social Survey Cumulative Data (1972-2024, release 3a) and
 Panel Data files packaged for easy use in R. The companion package to
 `{gssr}` is [gssrdoc](https://kjhealy.github.io/gssrdoc), which
 integrates the GSS codebook into R’s help system. I recommend you
@@ -61,8 +61,8 @@ remotes::install_github("kjhealy/gssr")
 ``` r
 library(gssr)
 #> Package loaded. To attach the GSS data, type data(gss_all) at the console.
-#> For the panel data and documentation, type e.g. data(gss_panel08_long) and data(gss_panel_doc).
-#> For help on a specific GSS variable, type ?varname at the console.
+#> For the panel data, type e.g. data(gss_panel08_long).
+#> For the codebook and for help on GSS variables, install and load the gssrdoc package.
 ```
 
 ### Single GSS years
@@ -75,7 +75,7 @@ gss18 <- gss_get_yr(2018)
 #> Fetching: https://gss.norc.org/documents/stata/2018_stata.zip
 
 gss18
-#> # A tibble: 2,348 × 1,144
+#> # A tibble: 2,348 × 1,146
 #>    year         id wrkstat   hrs1        hrs2        evwork      wrkslf  wrkgovt
 #>    <dbl+lbl> <dbl> <dbl+lbl> <dbl+lbl>   <dbl+lbl>   <dbl+lbl>   <dbl+l> <dbl+l>
 #>  1 2018          1 3 [with … NA(i) [iap]    41       NA(i) [iap] 2 [som… 2 [pri…
@@ -89,7 +89,7 @@ gss18
 #>  9 2018          9 1 [worki…    40       NA(i) [iap] NA(i) [iap] 1 [sel… 2 [pri…
 #> 10 2018         10 1 [worki…    40       NA(i) [iap] NA(i) [iap] 2 [som… 2 [pri…
 #> # ℹ 2,338 more rows
-#> # ℹ 1,136 more variables: occ10 <dbl+lbl>, prestg10 <dbl+lbl>,
+#> # ℹ 1,138 more variables: occ10 <dbl+lbl>, prestg10 <dbl+lbl>,
 #> #   prestg105plus <dbl+lbl>, indus10 <dbl+lbl>, marital <dbl+lbl>,
 #> #   martype <dbl+lbl>, divorce <dbl+lbl>, widowed <dbl+lbl>,
 #> #   spwrksta <dbl+lbl>, sphrs1 <dbl+lbl>, sphrs2 <dbl+lbl>, spevwork <dbl+lbl>,
@@ -115,7 +115,7 @@ available to use in the usual way:
 
 ``` r
 gss_all
-#> # A tibble: 75,699 × 6,904
+#> # A tibble: 75,699 × 6,943
 #>    year         id wrkstat    hrs1        hrs2        evwork      occ   prestige
 #>    <dbl+lbl> <dbl> <dbl+lbl>  <dbl+lbl>   <dbl+lbl>   <dbl+lbl>   <dbl> <dbl+lb>
 #>  1 1972          1 1 [workin… NA(i) [iap] NA(i) [iap] NA(i) [iap] 205   50      
@@ -129,7 +129,7 @@ gss_all
 #>  9 1972          9 2 [workin… NA(i) [iap] NA(i) [iap] NA(i) [iap] 912   26      
 #> 10 1972         10 1 [workin… NA(i) [iap] NA(i) [iap] NA(i) [iap] 984   18      
 #> # ℹ 75,689 more rows
-#> # ℹ 6,896 more variables: wrkslf <dbl+lbl>, wrkgovt <dbl+lbl>,
+#> # ℹ 6,935 more variables: wrkslf <dbl+lbl>, wrkgovt <dbl+lbl>,
 #> #   commute <dbl+lbl>, industry <dbl+lbl>, occ80 <dbl+lbl>, prestg80 <dbl+lbl>,
 #> #   indus80 <dbl+lbl>, indus07 <dbl+lbl>, occonet <dbl+lbl>, found <dbl+lbl>,
 #> #   occ10 <dbl+lbl>, occindv <dbl+lbl>, occstatus <dbl+lbl>, occtag <dbl+lbl>,
@@ -224,6 +224,34 @@ gss_all |>
 ## 2024      FALSE    FALSE   FALSE   FALSE  
 ```
 
+## Survey-weighted estimates
+
+`gss_svy()` creates a survey design from GSS data. It uses the GSS
+weights, strata, and primary sampling units. Use the result with the
+functions in the [srvyr](https://github.com/gergness/srvyr) package.
+Recode variables before you call `gss_svy()`. To select a subgroup, use
+`filter()` on the result.
+
+``` r
+data(gss_sub)
+
+options(survey.lonely.psu = "adjust")
+
+gss_sub |>
+  mutate(fefam = haven::as_factor(haven::zap_missing(fefam))) |>
+  gss_svy() |>
+  filter(year == 2024, !is.na(fefam)) |>
+  group_by(fefam) |>
+  summarize(prop = srvyr::survey_mean())
+#> # A tibble: 4 × 3
+#>   fefam               prop prop_se
+#>   <fct>              <dbl>   <dbl>
+#> 1 strongly agree    0.0892 0.00988
+#> 2 agree             0.229  0.0145 
+#> 3 disagree          0.412  0.0172 
+#> 4 strongly disagree 0.270  0.0156
+```
+
 ## Panel data
 
 In addition to the Cumulative Data File, the gssr package also includes
@@ -237,10 +265,11 @@ of three-wave panels. They are `gss_panel06_long`, `gss_panel08_long`,
 and `gss_panel10_long`. The datasets are provided by the GSS in wide
 format but (as their names suggest) they are packaged here in long
 format. The 2020 panel is an exception to this, for reasons described
-below. The conversion was carried out using the [`panelr`
-package](https://panelr.jacob-long.com) and its `long_panel()` function.
-Conversion from long back to wide format is possible with the tools
-provided in `panelr`.
+below. The variables are labelled vectors, as in the cumulative file.
+They keep the numeric values, the value labels, and the codes for each
+type of missing value. To convert a variable to a factor, use
+`haven::as_factor()`. Conversion from long back to wide format is
+possible with the tools provided in `panelr`.
 
 The panel data objects must be loaded in the same way as the cumulative
 data file, using `data()`.
@@ -250,25 +279,25 @@ data("gss_panel06_long")
 
 gss_panel06_long
 #> # A tibble: 6,000 × 1,572
-#>    firstid ballot   form   formwt oversamp sampcode sample samptype vstrat  vpsu
-#>    <fct>   <fct>    <fct>   <dbl>    <dbl> <fct>    <fct>  <fct>     <dbl> <dbl>
-#>  1 0009    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  2 0009    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  3 0009    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  4 0010    Ballot a Stand…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  5 0010    Ballot a Stand…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  6 0010    Ballot a Stand…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  7 0011    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  8 0011    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#>  9 0011    Ballot c Alter…      1        1 501      2000 … 2006 Sa…   1957     2
-#> 10 0012    Ballot a Alter…      1        1 501      2000 … 2006 Sa…   1958     1
+#>    firstid  wave ballot      form    formwt oversamp sampcode sample  samptype  
+#>    <chr>   <dbl> <dbl+lbl>   <dbl+l>  <dbl>    <dbl> <dbl+lb> <dbl+l> <dbl+lbl> 
+#>  1 0009        1 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  2 0009        2 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  3 0009        3 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  4 0010        1 1 [ballot … 1 [sta…      1        1 501      9 [200… 2006 [200…
+#>  5 0010        2 1 [ballot … 1 [sta…      1        1 501      9 [200… 2006 [200…
+#>  6 0010        3 1 [ballot … 1 [sta…      1        1 501      9 [200… 2006 [200…
+#>  7 0011        1 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  8 0011        2 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#>  9 0011        3 3 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
+#> 10 0012        1 1 [ballot … 2 [alt…      1        1 501      9 [200… 2006 [200…
 #> # ℹ 5,990 more rows
-#> # ℹ 1,562 more variables: wtpan12 <dbl>, wtpan123 <dbl>, wtpannr12 <dbl>,
-#> #   wtpannr123 <dbl>, letin1a <fct>, wave <dbl>, abany <fct>, abdefect <fct>,
-#> #   abhlth <fct>, abnomore <fct>, abpoor <fct>, abrape <fct>, absingle <fct>,
-#> #   accntsci <fct>, acqasian <fct>, acqattnd <fct>, acqblack <fct>,
-#> #   acqbrnda <fct>, acqchild <fct>, acqcohab <fct>, acqcon <fct>,
-#> #   acqcops <fct>, acqdems <fct>, acqelecs <fct>, acqfmasn <fct>, …
+#> # ℹ 1,563 more variables: vstrat <dbl+lbl>, vpsu <dbl+lbl>, wtpan12 <dbl+lbl>,
+#> #   wtpan123 <dbl+lbl>, wtpannr12 <dbl+lbl>, wtpannr123 <dbl+lbl>,
+#> #   abany <dbl+lbl>, abdefect <dbl+lbl>, abhlth <dbl+lbl>, abnomore <dbl+lbl>,
+#> #   abpoor <dbl+lbl>, abrape <dbl+lbl>, absingle <dbl+lbl>, accntsci <dbl+lbl>,
+#> #   acqasian <dbl+lbl>, acqattnd <dbl+lbl>, acqblack <dbl+lbl>,
+#> #   acqbrnda <dbl+lbl>, acqchild <dbl+lbl>, acqcohab <dbl+lbl>, …
 ```
 
 Panel data objects are regular tibbles. You do not need to use `panelr`
@@ -287,18 +316,18 @@ data("gss_panel08_long")
 gss_panel08_long  |>  
   select(firstid, wave, id, sex)
 #> # A tibble: 6,069 × 4
-#>    firstid  wave id    sex  
-#>    <fct>   <dbl> <fct> <fct>
-#>  1 0001        1 1     Male 
-#>  2 0001        2 8001  Male 
-#>  3 0001        3 <NA>  <NA> 
-#>  4 0002        1 2     Male 
-#>  5 0002        2 8002  Male 
-#>  6 0002        3 8001  Male 
-#>  7 0003        1 3     Male 
-#>  8 0003        2 8003  Male 
-#>  9 0003        3 8002  Male 
-#> 10 0004        1 4     Male 
+#>    firstid  wave id          sex         
+#>    <chr>   <dbl> <dbl+lbl>   <dbl+lbl>   
+#>  1 0001        1     1           1 [male]
+#>  2 0001        2  8001           1 [male]
+#>  3 0001        3 NA(i) [IAP] NA(i) [IAP] 
+#>  4 0002        1     2           1 [male]
+#>  5 0002        2  8002           1 [male]
+#>  6 0002        3  8001           1 [male]
+#>  7 0003        1     3           1 [male]
+#>  8 0003        2  8003           1 [male]
+#>  9 0003        3  8002           1 [male]
+#> 10 0004        1     4           1 [male]
 #> # ℹ 6,059 more rows
 ```
 
@@ -371,10 +400,10 @@ at the NORC website.
 The [GSS Documentation
 Page](https://gss.norc.org/us/en/gss/get-documentation.html) contains
 links to extensive technical documentation for the survey, including the
-[Codebook for the 1972-2024 R3 Cumulative
-File](https://gss.norc.org/content/dam/gss/get-documentation/pdf/codebook/GSS%202024%20Codebook%20R3.pdf)
+[Codebook for the 1972-2024 R3a Cumulative
+File](https://gss.norc.org/content/dam/gss/get-documentation/pdf/codebook/GSS%202024%20Codebook%20R3a.pdf)
 and [What’s New in 2024
-R3](https://gss.norc.org/content/dam/gss/get-documentation/pdf/other/GSS%202024%20-%20Whats%20New%20R3.pdf).
+R3a](https://gss.norc.org/content/dam/gss/get-documentation/pdf/other/GSS%202024%20-%20Whats%20New%20R3a.pdf).
 
 ## Further details
 

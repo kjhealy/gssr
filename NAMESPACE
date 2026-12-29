@@ -3,10 +3,14 @@
 export("%>%")
 export(gss_get_years)
 export(gss_get_yr)
+export(gss_svy)
 export(gss_which_years)
 importFrom(curl,curl_download)
-importFrom(fs,file_copy)
-importFrom(fs,path)
+importFrom(fs,
+  dir_create,
+  file_copy,
+  path
+)
 importFrom(haven,read_stata)
 importFrom(magrittr,"%>%")
 importFrom(tibble,tibble)

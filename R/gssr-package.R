@@ -4,7 +4,7 @@ NULL
 #' @importFrom tibble tibble
 NULL
 
-#' @importFrom fs file_copy path
+#' @importFrom fs dir_create file_copy path
 NULL
 
 #' @importFrom haven read_stata
@@ -39,8 +39,8 @@ NULL
 #' }
 #' @rdname fmt_nc
 #' @author Kieran Healy
-fmt_nc <- function(x){
-  prettyNum(ncol(x), big.mark=",", scientific=FALSE)
+fmt_nc <- function(x) {
+  prettyNum(ncol(x), big.mark = ",", scientific = FALSE)
 }
 
 #' @title fmt_nr
@@ -57,12 +57,15 @@ fmt_nc <- function(x){
 #'  #EXAMPLE1
 #'  }
 #' }
-fmt_nr <- function(x){
-  prettyNum(nrow(x), big.mark=",", scientific=FALSE)
+fmt_nr <- function(x) {
+  prettyNum(nrow(x), big.mark = ",", scientific = FALSE)
 }
 
 
 #' Get whether a question was asked
+#'
+#' `get_asked()` returns `TRUE` if there is at least one valid response. Tagged
+#' missing values, such as `NA(i)` ("inapplicable"), are not valid responses.
 #'
 #' @name get_asked
 #'
@@ -72,9 +75,8 @@ fmt_nr <- function(x){
 #'
 #' @keywords internal
 get_asked <- function(x) {
-  ifelse(length(unique(x)) == 1, FALSE, TRUE)
+  any(!is.na(x))
 }
-
 
 
 #' What years was a particular question asked in the GSS?
@@ -102,7 +104,10 @@ gss_which_years <- function(data, variable, year = year) {
   data %>%
     dplyr::select({{ year }}, {{ variable }}) %>%
     dplyr::group_by({{ year }}) %>%
-    dplyr::summarize(dplyr::across(dplyr::everything(), get_asked), .groups = "drop")
+    dplyr::summarize(
+      dplyr::across(dplyr::everything(), get_asked),
+      .groups = "drop"
+    )
 }
 
 
@@ -113,10 +118,6 @@ gss_which_years <- function(data, variable, year = year) {
 #' @name gss_get_years
 #' @export
 #' @keywords internal
-#'
-#' @examples
-#' \donttest{
-#' }
 gss_get_years <- function() {
   message("This function is deprecated. Use `gss_which_years()` instead.")
 }
@@ -132,7 +133,7 @@ gss_get_years <- function() {
 #' @param url Location of the file. Defaults to the current NORC URL for Stata files.
 #' @param fname Non-year filename component. Defaults to '_stata'. Usually should not be changed.
 #' @param ext File name extension. Defaults to 'zip'. Usually should not be changed.
-#' @param dest If `save_file` is "y", the directory to put the file in. Defaults to `data-raw` in current directory.
+#' @param dest If `save_file` is "y", the directory to put the file in. Defaults to `data-raw` in the current directory. The function creates the directory if it does not exist.
 #' @param save_file Save the data file as well as loading it as an object. Defaults to 'n'.
 #'
 #' @return A tibble with the requested year's GSS data.
@@ -140,38 +141,74 @@ gss_get_years <- function() {
 #' @export
 #'
 #' @examples
-##' \donttest{
-##' gss80 <- gss_get_yr(1980)
-##' }
-gss_get_yr <- function(year = 2024,
-                       url = "https://gss.norc.org/documents/stata/",
-                       fname = "_stata",
-                       ext = "zip",
-                       dest = "data-raw/",
-                       save_file = c("n", "y")) {
-
-  year <- match.arg(as.character(year),
-                    choices = as.character(c(1972:1978, 1980, 1982:1991,
-                                             1993, seq(1994, 2018, 2), 2021, 2022, 2024)))
+#' \donttest{
+#' gss80 <- gss_get_yr(1980)
+#' }
+gss_get_yr <- function(
+  year = 2024,
+  url = "https://gss.norc.org/documents/stata/",
+  fname = "_stata",
+  ext = "zip",
+  dest = "data-raw/",
+  save_file = c("n", "y")
+) {
+  check_gss_year(year)
   save_file <- match.arg(save_file)
 
-  local_fname <- paste0(year, fname)
-  target <- paste0(url, year, fname, ".", ext)
+  zip_name <- paste0(year, fname, ".", ext)
+  target <- paste0(url, zip_name)
   message("Fetching: ", target)
 
-  destination <- fs::path(here::here("data-raw/"), local_fname, ext = ext)
-
   tf <- tempfile(fileext = paste0(".", ext))
+  on.exit(unlink(tf), add = TRUE)
   curl::curl_download(target, tf)
 
-  switch(save_file,
-         y = fs::file_copy(tf, destination),
-         n = NULL)
+  if (save_file == "y") {
+    fs::dir_create(dest)
+    fs::file_copy(tf, fs::path(dest, zip_name))
+  }
 
-  if(year == "2021") { return(haven::read_stata(unz(tf, "2021/GSS2021.dta"))) }
-  if(year == "2022") { return(haven::read_stata(unz(tf, "2022/GSS2022.dta"))) }
-  if(year == "2024") { return(haven::read_stata(unz(tf, "2024/GSS2024.dta"))) }
-  haven::read_stata(tf)
-
+  read_zipped_dta(tf)
 }
-#'
+
+gss_years <- c(
+  1972:1978,
+  1980,
+  1982:1991,
+  1993,
+  seq(1994, 2018, 2),
+  2021,
+  2022,
+  2024
+)
+
+check_gss_year <- function(year, call = rlang::caller_env()) {
+  if (length(year) != 1 || !year %in% gss_years) {
+    cli::cli_abort(
+      c(
+        "{.arg year} must be a single GSS survey year.",
+        "x" = "There is no GSS data file for {.val {year}}.",
+        "i" = "Available years: {.val {gss_years}}."
+      ),
+      call = call
+    )
+  }
+}
+
+# Extract the archive before reading: haven 2.6.0 and later do not read
+# compressed files. Some archives also hold PDFs and use a subdirectory.
+read_zipped_dta <- function(path, call = rlang::caller_env()) {
+  files <- utils::unzip(path, list = TRUE)$Name
+  dta <- files[grepl("\\.dta$", files, ignore.case = TRUE)]
+
+  if (length(dta) != 1) {
+    cli::cli_abort(
+      "Expected one Stata file in the downloaded archive, not {length(dta)}.",
+      call = call
+    )
+  }
+
+  exdir <- tempfile("gssr-")
+  on.exit(unlink(exdir, recursive = TRUE), add = TRUE)
+  haven::read_stata(utils::unzip(path, files = dta, exdir = exdir))
+}
